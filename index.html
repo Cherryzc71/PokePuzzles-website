@@ -5,9 +5,14 @@ index.html
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokePuzzles</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #171923;
+            background: #171923;
             color: white;
             font-family: Arial, sans-serif;
             text-align: center;
@@ -15,7 +20,7 @@ index.html
         }
 
         header {
-            background-color: #252a3a;
+            background: #252a3a;
             padding: 30px;
         }
 
@@ -24,12 +29,94 @@ index.html
             font-size: 42px;
         }
 
+        .menu-button {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 5;
+            background: #ffcb05;
+            color: #171923;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            z-index: 9;
+        }
+
+        .backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            max-width: 85%;
+            height: 100%;
+            background: #252a3a;
+            padding: 25px;
+            z-index: 10;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            text-align: left;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar h2 {
+            color: #ffcb05;
+            margin-top: 45px;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .menu-link {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            background: #343b50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .menu-link:hover {
+            background: #46516b;
+        }
+
         .games {
             padding: 40px 20px;
         }
 
         .game {
-            background-color: #252a3a;
+            background: #252a3a;
             padding: 25px;
             margin: 20px auto;
             max-width: 400px;
@@ -37,10 +124,32 @@ index.html
         }
     </style>
 </head>
+
 <body>
 
+    <button class="menu-button" id="menuButton"
+        aria-label="Open menu" aria-expanded="false">
+        ☰
+    </button>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <nav class="sidebar" id="sidebar" aria-label="Main menu">
+        <button class="close-button" id="closeButton"
+            aria-label="Close menu">×</button>
+
+        <h2>PokePuzzles</h2>
+
+        <button class="menu-link">🏠 Home</button>
+        <button class="menu-link">📖 Pokédex</button>
+        <button class="menu-link">⚙️ Settings</button>
+        <button class="menu-link">👤 Change Account</button>
+        <button class="menu-link">🐛 Report a Bug</button>
+        <button class="menu-link">ℹ️ About</button>
+    </nav>
+
     <header>
-        <h1> PokePuzzles </h1>
+        <h1>PokePuzzles</h1>
         <p>Test your Pokémon knowledge!</p>
     </header>
 
@@ -57,6 +166,42 @@ index.html
             <p>Can you identify the mystery Pokémon?</p>
         </div>
     </main>
+
+    <script>
+        const menuButton = document.getElementById("menuButton");
+        const closeButton = document.getElementById("closeButton");
+        const sidebar = document.getElementById("sidebar");
+        const backdrop = document.getElementById("backdrop");
+
+        function openMenu() {
+            sidebar.classList.add("open");
+            backdrop.classList.add("open");
+            menuButton.setAttribute("aria-expanded", "true");
+        }
+
+        function closeMenu() {
+            sidebar.classList.remove("open");
+            backdrop.classList.remove("open");
+            menuButton.setAttribute("aria-expanded", "false");
+        }
+
+        menuButton.addEventListener("click", () => {
+            if (sidebar.classList.contains("open")) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        closeButton.addEventListener("click", closeMenu);
+        backdrop.addEventListener("click", closeMenu);
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                closeMenu();
+            }
+        });
+    </script>
 
 </body>
 </html>
