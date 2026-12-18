@@ -122,6 +122,18 @@ index.html
             max-width: 400px;
             border-radius: 12px;
         }
+        .game {
+    display: block;
+    text-decoration: none;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.game:hover {
+    transform: scale(1.03);
+    background: #343b50;
+}
     </style>
 </head>
 
@@ -156,10 +168,11 @@ index.html
     <main class="games">
         <h2>Choose a puzzle</h2>
 
-        <div class="game">
-            <h3>PokéDoku</h3>
-            <p>Complete the grid using your Pokémon knowledge.</p>
-        </div>
+        <a href="pokedoku.html" class="game">
+    <h3>PokéDoku</h3>
+    <p>Complete the grid using your Pokémon knowledge.</p>
+    <p>Play now →</p>
+</a>
 
         <div class="game">
             <h3>Who's That Pokémon?</h3>
