@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéDoku - PokePuzzles</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #171923;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background: #252a3a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 45px;
+        }
+
+        h1 { color: #ffcb05; }
+
+        a {
+            color: #ffcb05;
+            text-decoration: none;
+        }
+
+        /* SIDE MENU */
+
+        .menu-button {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1002;
+            background: #ffcb05;
+            color: #171923;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background: #252a3a;
+            z-index: 1001;
+            padding: 70px 20px 20px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            text-align: left;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar h2 {
+            color: #ffcb05;
+            text-align: center;
+        }
+
+        .menu-link {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #343b50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .menu-link:hover {
+            background: #454e68;
+        }
+
+        .backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+        }
+
+        .backdrop.show {
+            display: block;
+        }
+
+        /* PUZZLE GRID */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-width: 650px;
+            margin: 30px auto;
+        }
+
+        .cell {
+            background: #252a3a;
+            border: 2px solid #454b60;
+            border-radius: 10px;
+            min-height: 110px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+        }
+
+        .heading { background: #343b50; }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border: 2px solid white;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .fire { background: #e87545; }
+        .water { background: #6890f0; }
+        .grass { background: #78c850; }
+        .special { background: #394b70; }
+        .evolution { background: #666; }
+
+        .answer {
+            cursor: pointer;
+            font-size: 28px;
+            color: #ffcb05;
+            transition: 0.2s;
+        }
+
+        .answer:hover {
+            background: #343b50;
+            border-color: #ffcb05;
+        }
+
+        /* POKEMON SEARCH POPUP */
+
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .popup {
+            position: relative;
+            background: #252a3a;
+            border: 2px solid #454b60;
+            border-radius: 14px;
+            padding: 30px 20px;
+            width: 85%;
+            max-width: 400px;
+        }
+
+        .popup h2 {
+            color: #ffcb05;
+            margin-top: 0;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #454b60;
+            border-radius: 8px;
+            background: #171923;
+            color: white;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .close-button:hover {
+            color: #ffcb05;
+        }
+
+        @media (max-width: 500px) {
+            .grid { gap: 4px; }
+            .cell { min-height: 85px; padding: 4px; }
+            .badge { font-size: 10px; padding: 5px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MENU BUTTON -->
+    <button class="menu-button" onclick="toggleMenu()">☰</button>
+
+    <!-- SIDE MENU -->
+    <div class="backdrop" id="backdrop" onclick="closeMenu()"></div>
+
+    <nav class="sidebar" id="sidebar">
+        <h2>PokePuzzles</h2>
+
+        <button class="menu-link" onclick="window.location.href='index.html'">
+            🏠 Home
+        </button>
+
+        <button class="menu-link" onclick="alert('Pokédex coming soon!')">
+            📖 Pokédex
+        </button>
+
+        <button class="menu-link" onclick="alert('Settings coming soon!')">
+            ⚙️ Settings
+        </button>
+
+        <button class="menu-link" onclick="alert('Account switching coming soon!')">
+            👤 Change Account
+        </button>
+
+        <button class="menu-link" onclick="alert('Bug reporting coming soon!')">
+            🐛 Report a Bug
+        </button>
+
+        <button class="menu-link" onclick="alert('About PokePuzzles')">
+            ℹ️ About
+        </button>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <header>
+        <h1>PokéDoku</h1>
+        <p>Complete the grid using your Pokémon knowledge!</p>
+        <a href="index.html">← Back to Home</a>
+    </header>
+
+    <!-- PUZZLE GRID -->
+    <div class="grid">
+
+        <div class="cell"></div>
+        <div class="cell heading"><span class="badge fire">Fire</span></div>
+        <div class="cell heading"><span class="badge water">Water</span></div>
+        <div class="cell heading"><span class="badge grass">Grass</span></div>
+
+        <div class="cell heading"><span class="badge special">Legendary</span></div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+
+        <div class="cell heading"><span class="badge evolution">Fully Evolved</span></div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+
+        <div class="cell heading"><span class="badge special">Mythical</span></div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+        <div class="cell answer" onclick="openPopup()">?</div>
+
+    </div>
+
+    <!-- SEARCH POPUP -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup">
+
+            <button class="close-button" onclick="closePopup()">×</button>
+
+            <h2>Select a Pokémon</h2>
+
+            <input
+                type="text"
+                class="search-bar"
+                placeholder="Search Pokémon..."
+            >
+
+        </div>
+    </div>
+
+    <script>
+        // SIDE MENU FUNCTIONS
+
+        function toggleMenu() {
+            document.getElementById("sidebar").classList.toggle("open");
+            document.getElementById("backdrop").classList.toggle("show");
+        }
+
+        function closeMenu() {
+            document.getElementById("sidebar").classList.remove("open");
+            document.getElementById("backdrop").classList.remove("show");
+        }
+
+        // POPUP FUNCTIONS
+
+        function openPopup() {
+            document.getElementById("popupOverlay").style.display = "flex";
+        }
+
+        function closePopup() {
+            document.getElementById("popupOverlay").style.display = "none";
+        }
+
+        document.getElementById("popupOverlay").addEventListener("click", function(event) {
+            if (event.target === this) {
+                closePopup();
+            }
+        });
+
+        // ESCAPE KEY CLOSES OPEN WINDOWS
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closePopup();
+                closeMenu();
+            }
+        });
+    </script>
+
+</body>
+</html>
